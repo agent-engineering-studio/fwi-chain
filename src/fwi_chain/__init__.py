@@ -27,6 +27,7 @@ from fwi_chain.climatology import (
 )
 from fwi_chain.danger import EFFIS_FWI_CLASSES, effis_class
 from fwi_chain.explain import Driver, Explanation, explain_change
+from fwi_chain.facts import ANSWER_RULES
 from fwi_chain.noon import HourlySample, NoonReading, noon_reading, noon_readings
 from fwi_chain.walk import (
     ChainDay,
@@ -44,6 +45,7 @@ from fwi_chain.walk import (
 __version__ = version("fwi-chain")
 
 __all__ = [
+    "ANSWER_RULES",
     "CFFDRS_PARAMS",
     "EFFIS_FWI_CLASSES",
     "QUANTILE_LEVELS",

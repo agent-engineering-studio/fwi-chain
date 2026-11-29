@@ -35,12 +35,12 @@ SUMMARY = (
     "(Van Wagner 1987): FFMC, DMC, DC, ISI, BUI and FWI from four noon readings, one day at a "
     "time with an explicit state; walking a chain over many days from a stored point, redoing "
     "it when better rain arrives, a climatology in 21 quantiles, the EFFIS danger classes, and "
-    "what moved the index from one day to the next. It also gives the answers as facts, an MCP "
-    "server and a check that a text quotes the numbers right."
+    "what moved the index from one day to the next. It also gives the answers as facts, the "
+    "rules for wording them and a check that a text quotes the numbers right."
 )
 
 NOTES = """\
-- Install: `pip install fwi-chain` (extra: `mcp`). Python 3.12+. No dependencies.
+- Install: `pip install fwi-chain`. Python 3.12+. No dependencies.
 - A fire weather index is not an alert and not a forecast of fires. The official fire danger
   for Europe is published by EFFIS.
 - The library fetches no weather: the caller brings one noon reading per day (temperature in
@@ -62,8 +62,8 @@ DESCRIPTIONS = {
     "getting-started.md": "install, the first day, a season, persisting the state",
     "cookbook.md": "recipes: a daily job, many stations, the southern hemisphere, classes, CSV",
     "faq.md": "common questions: official or not, cffdrs and xclim, why persist the state",
-    "ai.md": "the answers as facts, what moved the index, the text check, the MCP server and "
-    "its four tools",
+    "ai.md": "the answers as facts, what moved the index, the text check, and the functions "
+    "and rules for an assistant or a tool server",
     "examples.md": "the seven notebooks, the page for a public body, Docker and the ports",
     "api.md": "every public name with its arguments, by hand, with examples",
     "reference.md": "every public name, its signature and its docstring, read from the source",

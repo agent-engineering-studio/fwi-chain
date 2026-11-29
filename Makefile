@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 .PHONY: help check lint format typecheck test bench build figures docs notebooks \
-        demo demo-test mcp docker docker-build down
+        demo demo-test docker docker-build down
 
 help: ## show this help
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) \
@@ -48,14 +48,11 @@ demo: ## the page for a public body, on http://127.0.0.1:3007 (needs uv and npm)
 demo-test: ## the tests of the page
 	cd app && uv run pytest
 
-mcp: ## the MCP server over HTTP, on http://127.0.0.1:8772/mcp
-	uv run --extra mcp fwi-chain-mcp --http
-
 docker: ## the page (3007) and the notebooks (8885) with Docker alone
 	docker compose up --build
 
-docker-build: ## build every image, the MCP server included
-	docker compose --profile mcp --profile tools build
+docker-build: ## build every image
+	docker compose --profile tools build
 
 down: ## stop everything and remove the containers
-	docker compose --profile mcp --profile tools down --remove-orphans
+	docker compose --profile tools down --remove-orphans

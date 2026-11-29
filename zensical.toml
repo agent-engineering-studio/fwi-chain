@@ -22,7 +22,7 @@ nav = [
     { "How the FWI works" = "how-fwi-works.md" },
     { "Getting started" = "getting-started.md" },
     { "Cookbook" = "cookbook.md" },
-    { "Facts, explanation and MCP" = "ai.md" },
+    { "Facts, explanation and answer rules" = "ai.md" },
     { "Notebooks, the page and Docker" = "examples.md" },
     { "FAQ" = "faq.md" },
   ] },

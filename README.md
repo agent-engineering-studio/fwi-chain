@@ -163,7 +163,7 @@ spring. That is why `fwi-chain` hands you the state instead of hiding it.
 `fwi-chain` was extracted from [Limen](https://github.com/agent-engineering-studio/limen),
 where it runs the wildfire danger chain for every ~9 km weather node in Italy.
 
-## Many days, facts and an MCP server
+## Many days, and the answers as facts
 
 Since 1.1 the library also walks a chain over many days from a state you stored
 (`catch_up`, `walk_chain`), redoes it when better rain arrives (`correct_rain`) and
@@ -184,10 +184,12 @@ rain                  +0.0
 ```
 
 The same answers come as plain data (`fwi_chain.facts`), with a check that a text
-quotes them right (`fwi_chain.check.check_text`) and an MCP server for AI agents
-(`pip install "fwi-chain[mcp]"`, then `fwi-chain-mcp`). The rule of all three: the
-numbers come from the chain; a model may explain them, never invent them. See
-[Facts, explanation and MCP](https://agentengineering.it/fwi-chain/ai/).
+quotes them right (`fwi_chain.check.check_text`), functions that take noon readings
+as rows (`fwi_chain.facts.walk_readings_facts`, `explain_day_facts`) and the rules
+for whoever words the answers (`fwi_chain.ANSWER_RULES`), for an assistant or a tool
+server built on the library. The rule of all of them: the numbers come from the
+chain; a model may explain them, never invent them. See
+[Facts, explanation and answer rules](https://agentengineering.it/fwi-chain/ai/).
 
 > **A fire weather index is not an alert**, and not a forecast of fires. The official
 > fire danger for Europe is published by [EFFIS](https://forest-fire.emergency.copernicus.eu/).
@@ -201,7 +203,6 @@ read on 2026-11-28. If EFFIS changes them, the library follows in a new release.
 
 ```bash
 docker compose up                      # a page for a public body on :3007, notebooks on :8885
-docker compose --profile mcp up mcp    # the MCP server on :8772/mcp
 make help                              # every target
 ```
 
@@ -243,7 +244,7 @@ Days per danger class:
 | [Getting started](https://agentengineering.it/fwi-chain/getting-started/) | Developers: from `pip install` to a daily job, plus common mistakes |
 | [Cookbook](https://agentengineering.it/fwi-chain/cookbook/) | Recipes: pandas, CSV, SQLite, many stations, parallelism, units, HTTP service |
 | [API reference](https://agentengineering.it/fwi-chain/api/) | Every public function and class |
-| [Facts, explanation and MCP](https://agentengineering.it/fwi-chain/ai/) | What moved the index, the answers as data, the text check, the MCP server |
+| [Facts, explanation and answer rules](https://agentengineering.it/fwi-chain/ai/) | What moved the index, the answers as data, the text check, the functions for an assistant |
 | [Validation](https://agentengineering.it/fwi-chain/validation/) and [Benchmark](https://agentengineering.it/fwi-chain/benchmark/) | What the numbers are measured against, and what they are not |
 | [Riuso](https://agentengineering.it/fwi-chain/riuso/) | In Italian, for a public body |
 | [FAQ](https://agentengineering.it/fwi-chain/faq/) | Short answers to common questions |

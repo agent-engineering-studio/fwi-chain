@@ -19,4 +19,3 @@ hand-written [API reference](api.md) explains the same functions with examples.
 
 ::: fwi_chain.check
 
-::: fwi_chain.mcp_server

@@ -4,8 +4,8 @@ publiccodeYmlVersion: "0"
 name: fwi-chain
 url: "https://github.com/agent-engineering-studio/fwi-chain.git"
 landingURL: "https://agentengineering.it/fwi-chain/"
-releaseDate: "2026-11-28"
-softwareVersion: "1.3.0"
+releaseDate: "2026-11-29"
+softwareVersion: "2.0.0"
 platforms: [web, linux, mac, windows]
 categories: [data-analytics, data-visualization]
 usedBy: []
@@ -40,7 +40,7 @@ description:
       - Classi di pericolo EFFIS
       - Che cosa ha mosso l'indice da un giorno all'altro
       - Pagina per l'ente con Bootstrap Italia
-      - Server MCP e controllo dei numeri per gli assistenti
+      - Fatti come dati e controllo dei numeri per gli assistenti
     screenshots:
       - docs/images/diario-catena.png
   en:
@@ -67,7 +67,7 @@ description:
       - EFFIS danger classes
       - What moved the index from one day to the next
       - A page for public bodies with Bootstrap Italia
-      - An MCP server and a check of the numbers for assistants
+      - Facts as data and a check of the numbers for assistants
     screenshots:
       - docs/images/diario-catena.png
 organisation:

@@ -26,7 +26,7 @@ from __future__ import annotations
 import math
 import re
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from typing import Any, Literal
 
 Fault = Literal["invented", "unit", "rounded"]
@@ -169,3 +169,16 @@ def check_text(text: str, facts: Any, *, question: str = "") -> list[Misquote]:
             continue
         found.append(Misquote(m.group(0), unit, "invented"))
     return found
+
+
+def check_answer(text: str, facts: Any, *, question: str = "") -> dict[str, Any]:
+    """:func:`check_text` as plain data, ready for JSON.
+
+    ``facts``: an answer of :mod:`fwi_chain.facts` (``walk_readings_facts``,
+    ``explain_day_facts``, ``distribution_facts`` and the others). Answers
+    ``{"misquotes": [...], "faithful": bool}``, each misquote a ``dict`` of
+    :class:`Misquote`. Empty ``misquotes`` means every number is a fact of its
+    unit; it does not prove the number is said of the right thing.
+    """
+    found = check_text(text, facts, question=question)
+    return {"misquotes": [asdict(m) for m in found], "faithful": not found}

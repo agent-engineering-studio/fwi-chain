@@ -38,7 +38,6 @@ Nothing to install but Docker:
 
 ```bash
 docker compose up                      # the page on :3007, the notebooks on :8885
-docker compose --profile mcp up mcp    # the MCP server on :8772/mcp
 docker compose run --rm bench          # the benchmark
 make down                              # stop and remove everything
 ```
@@ -47,6 +46,5 @@ make down                              # stop and remove everything
 |---|---|---|---|
 | the page | `fwi-chain-ui` | 3007 | `FWI_CHAIN_PORT` |
 | the notebooks | `fwi-chain-notebooks` | 8885 | `FWI_CHAIN_NOTEBOOKS_PORT` |
-| the MCP server | `fwi-chain-mcp` | 8772 | `FWI_CHAIN_MCP_PORT` |
 
 Every port listens on `127.0.0.1` only. `make help` lists every target.
