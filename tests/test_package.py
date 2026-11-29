@@ -24,11 +24,9 @@ FORBIDDEN = {
     "limen_core",
     "rainfall_thresholds",
 }
-#: The standard library modules the package may use. Anything else is a
-#: dependency (``mcp`` is the one exception, in the one module behind its extra).
+#: The standard library modules the package may use. Anything else is a dependency.
 ALLOWED = {
     "__future__",
-    "argparse",
     "collections",
     "dataclasses",
     "datetime",
@@ -62,7 +60,7 @@ def test_version_is_exposed() -> None:
 def test_the_project_declares_no_dependency() -> None:
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
     assert project["dependencies"] == []
-    assert sorted(project["optional-dependencies"]) == ["mcp"]
+    assert "optional-dependencies" not in project and "scripts" not in project
 
 
 def test_the_package_imports_no_sister_library() -> None:
@@ -71,7 +69,7 @@ def test_the_package_imports_no_sister_library() -> None:
 
 def test_the_package_imports_only_the_standard_library() -> None:
     outside = {(file, name) for file, name in imports() if name not in ALLOWED}
-    assert outside == {("mcp_server.py", "mcp")}
+    assert outside == set()
 
 
 def test_nothing_reads_a_clock_or_a_file() -> None:

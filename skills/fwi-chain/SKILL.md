@@ -26,7 +26,6 @@ Never write "alert", "warning" or "a fire will start here" from an index alone.
 
 ```bash
 pip install fwi-chain            # the library, no dependencies
-pip install "fwi-chain[mcp]"     # + the MCP server: fwi-chain-mcp
 ```
 
 ## Recipe
@@ -52,8 +51,14 @@ window with a known start is `walk_chain`. Measured rain replacing a model's:
 `percentile`.
 
 For an answer in words: `fwi_chain.facts` (`day_facts`, `walk_facts`,
-`distribution_facts`) gives the numbers as data, with what moved the index;
-before you send the text, `fwi_chain.check.check_text(text, facts)`.
+`distribution_facts`) gives the numbers as data, with what moved the index.
+From noon readings as rows `(day, temperature_c, relative_humidity_pct,
+wind_speed_kmh, rain_24h_mm)`, `None` for a day not measured, one call each:
+`walk_readings_facts(readings, resume=..., spinup_days=...)` and
+`explain_day_facts(readings, day, month_values=...)`. The rules for wording
+them are `fwi_chain.ANSWER_RULES`. Before you send the text,
+`fwi_chain.check.check_answer(text, facts)` (or `check_text` for the
+misquotes as objects).
 
 ## The traps
 

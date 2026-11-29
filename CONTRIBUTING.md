@@ -66,9 +66,8 @@ fwi-chain/
 │   ├── climatology.py     # 21 quantiles, percentile, node ceiling
 │   ├── danger.py          # the EFFIS classes
 │   ├── explain.py         # what moved the index
-│   ├── facts.py, check.py # the answers as data, and the text check
-│   └── mcp_server.py      # the MCP server: the only module behind an extra
-├── tests/                 # equations, parity with Limen, package promises, MCP
+│   └── facts.py, check.py # the answers as data, and the text check
+├── tests/                 # equations, parity with Limen, package promises, facts
 ├── benchmarks/            # known cases (cffdrs series) and the faithfulness set
 ├── app/                   # the page for a public body: its own package and lock
 ├── notebooks/             # written from examples/ by tools/make_notebooks.py

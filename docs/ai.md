@@ -1,4 +1,4 @@
-# Facts, what moved the index, and the MCP server
+# Facts, what moved the index, and the answer rules
 
 *New in 1.2.* The rule of everything on this page: **the numbers come from
 the chain; a model may explain them, never invent them.**
@@ -82,33 +82,42 @@ it knows a number is a fact of the right unit, not that it is said of the
 right thing; and against the facts of a whole series a small invented integer
 can pass by chance. Check a text against the facts of the day it is about.
 
-## The MCP server
+## For an assistant or a tool server
 
-```bash
-pip install "fwi-chain[mcp]"
-fwi-chain-mcp                # standard input and output
-fwi-chain-mcp --http         # streamable HTTP, http://127.0.0.1:8772/mcp
-```
+*Since 2.0* the library has no server of its own: it gives data, and whoever
+builds an assistant or a tool server on it calls these functions, each in one
+line. They compute only from what they are given: no network, no weather of
+their own, no clock. Every answer is plain data, ready for JSON.
 
-The package itself still needs nothing: `mcp` is an extra, and only
-`fwi_chain.mcp_server` imports it. The tools compute only from what a call
-gives them: no network, no weather of their own, no clock.
-
-| Tool | What it answers |
+| Function | What it answers |
 |---|---|
-| `walk` | the chain over the noon readings given: every day, the peak, the last day with what moved it |
-| `explain` | one day of that stretch, taken apart; with past values of the month, its percentile |
-| `percentile` | where an FWI falls among the values of its place and month |
-| `check` | the numbers of a text that are not facts of a tool's answer |
+| `fwi_chain.facts.walk_readings_facts(readings, *, resume=None, start_codes=None, max_gap_days=7, spinup_days=None, constants="1987")` | the chain over the noon readings given: every day, the peak, the last day with what moved it |
+| `fwi_chain.facts.explain_day_facts(readings, day, *, resume=None, start_codes=None, max_gap_days=7, month_values=None, constants="1987")` | one day of that stretch, taken apart; with past values of the month, its percentile |
+| `fwi_chain.facts.distribution_facts(values, *, value=None)` | where an FWI falls among the values of its place and month |
+| `fwi_chain.check.check_answer(text, facts, *, question="")` | `{"misquotes": [...], "faithful": bool}`: the numbers of a text that are not facts of an answer |
 
-A reading is `[day, temperature_c, relative_humidity_pct, wind_speed_kmh,
-rain_24h_mm]`. A value `null` means the day was not measured: it is skipped,
-never zeroed.
+A reading is `(day, temperature_c, relative_humidity_pct, wind_speed_kmh,
+rain_24h_mm)` (the type `fwi_chain.facts.Reading`). A value `None` means the
+day was not measured: it is skipped, never zeroed. `resume` is a stored point
+`{day, ffmc, dmc, dc, chain_days}`; `start_codes` any of `ffmc`, `dmc`, `dc`.
+The pieces are public too: `observations_from_readings`, `start_params`,
+`resume_point` and `walk_readings`.
 
-For a client such as Claude Desktop:
+What the library refuses is an exception with its reason: `ValueError` (a day
+with no readings, a malformed reading, no day walked, no values) or `KeyError`
+(a stored point missing a field). A server passes it on as an error the model
+can read.
 
-```json
-{ "mcpServers": { "fwi-chain": { "command": "fwi-chain-mcp" } } }
+`fwi_chain.ANSWER_RULES` is the text of the rules for whoever words an answer
+from these facts: give it to the model as its instructions.
+
+```python
+from fwi_chain import ANSWER_RULES
+from fwi_chain.check import check_answer
+from fwi_chain.facts import walk_readings_facts
+
+facts = walk_readings_facts([("2026-07-01", 30.0, 25.0, 20.0, 0.0)], spinup_days=30)
+check_answer("The FWI was 99.", facts)  # {'misquotes': [...], 'faithful': False}
 ```
 
 ## For agents that write code

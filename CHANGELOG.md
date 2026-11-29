@@ -6,6 +6,36 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-11-29
+
+The library gives data only: it has no server of its own. An assistant or a
+tool server built on it calls its functions; everything the server did is
+public Python API. The numbers are unchanged.
+
+### Removed
+
+- The MCP server (`fwi_chain.mcp_server`, the `fwi-chain-mcp` command, the
+  `mcp` extra, the `mcp` service of `compose.yaml` and `make mcp`). Breaking:
+  `pip install "fwi-chain[mcp]"` and `fwi-chain-mcp` no longer exist. Its
+  four tools are now one call each (below, and `distribution_facts`).
+
+### Added
+
+- `fwi_chain.facts.walk_readings_facts(readings, *, resume=None,
+  start_codes=None, max_gap_days=7, spinup_days=None, constants="1987")`:
+  the chain over noon readings given as rows, as facts.
+- `fwi_chain.facts.explain_day_facts(readings, day, *, resume=None,
+  start_codes=None, max_gap_days=7, month_values=None, constants="1987")`:
+  one day of that stretch taken apart, with its percentile among
+  `month_values`.
+- `fwi_chain.facts.walk_readings`, `observations_from_readings`,
+  `start_params`, `resume_point` and the type `Reading`: the pieces of the
+  two above.
+- `fwi_chain.check.check_answer(text, facts, *, question="")`: the text check
+  as plain data, `{"misquotes": [...], "faithful": bool}`.
+- `fwi_chain.ANSWER_RULES` (also `fwi_chain.facts.ANSWER_RULES`): the rules for
+  whoever words an answer from the facts, for an assistant or a tool server.
+
 ## [1.4.0] - 2026-11-28
 
 Additions only: with the default, every number of 1.3.0 is unchanged.

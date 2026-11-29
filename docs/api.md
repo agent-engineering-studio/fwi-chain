@@ -48,9 +48,9 @@ from fwi_chain import (
 )
 ```
 
-The facts, the text check and the MCP server are in their own modules
-(`fwi_chain.facts`, `fwi_chain.check`, `fwi_chain.mcp_server`): see
-[Facts, explanation and MCP](ai.md).
+The facts and the text check are in their own modules
+(`fwi_chain.facts`, `fwi_chain.check`): see
+[Facts, explanation and answer rules](ai.md).
 
 All functions are **pure**: no I/O, no global state, no clock. They are safe to call
 from any thread or process. Weather arguments are **keyword-only** and carry their
@@ -148,8 +148,7 @@ The `cffdrs` R package follows the program. Over its 48-day test series, with
 code is within 0.006, the rounding of cffdrs's own output. The class is the
 same on all 48 days either way ([benchmark](benchmark.md)). Walk one chain
 with one printing from start to end: a stored state carries its digits.
-The facts (`fwi_chain.facts`) and the MCP tools name the printing in
-`constants`.
+The facts (`fwi_chain.facts`) name the printing in `constants`.
 
 ### `STANDARD_PARAMS`
 
@@ -436,4 +435,4 @@ Takes apart the difference between the FWI of two consecutive walked days.
 | `weather` | what the change in the weather did; `change == carry_over + weather` |
 | `drivers` | four `Driver(input, yesterday, today, effect)`, largest effect first; the effects add up to `weather` |
 
-See [Facts, explanation and MCP](ai.md) for how the split is made.
+See [Facts, explanation and answer rules](ai.md) for how the split is made.
