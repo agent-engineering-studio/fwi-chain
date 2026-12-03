@@ -289,9 +289,9 @@ to skip:
 The limit is yours: no share of missing days is "too many" in general.
 
 ```python
-walked.skipped                            # (date(2026, 7, 2),)
-walked.skipped_share                      # 0.333...
-walked.reliability(0.2).level             # Level.POOR: thin, against a 20 % limit
+walked.skipped  # (date(2026, 7, 2),)
+walked.skipped_share  # 0.333...
+walked.reliability(0.2).level  # Level.POOR: thin, against a 20 % limit
 ```
 
 ### `days_to_walk(target, *, last_day, max_gap_days) -> list[date]`

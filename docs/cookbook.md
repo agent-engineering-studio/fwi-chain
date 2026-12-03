@@ -257,8 +257,8 @@ params = overwintered_params(
     STANDARD_PARAMS,
     fall_dc=last_season[-1].outputs.state.dc,  # the DC of the last day of the season
     winter_rain_mm=sum(winter_precipitation),  # from that day to the start of this one
-    carry_over=0.75,                           # a, Lawson & Armitage table 3
-    wetting=0.75,                              # b, idem
+    carry_over=0.75,  # a, Lawson & Armitage table 3
+    wetting=0.75,  # b, idem
 )
 ```
 
