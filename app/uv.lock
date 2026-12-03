@@ -44,10 +44,14 @@ wheels = [
 
 [[package]]
 name = "fwi-chain"
-version = "2.0.0"
+version = "2.1.0"
 source = { editable = "../" }
+dependencies = [
+    { name = "limen-common" },
+]
 
 [package.metadata]
+requires-dist = [{ name = "limen-common", specifier = ">=0.1.1,<0.2" }]
 
 [package.metadata.requires-dev]
 dev = [
@@ -148,6 +152,15 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/01/e1/2069291243c926a2ff1cd706c7f3eeb9b62144bf60f77c9fb9ff2fb26bd3/iniconfig-2.3.1.tar.gz", hash = "sha256:67f4b9c50da0dedf52af349e7749a80a9057a5031199791b906c3bb3ae878960", size = 21209, upload-time = "2026-10-06T22:48:38.076Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/56/43/4ca9e49d27a1fcf6bece6f6aec0ea46bb9112489b93d4b688fb415457bdb/iniconfig-2.3.1-py3-none-any.whl", hash = "sha256:9121e2c1fdb355232495be3194c8dfe87ccc2d5dee45947b78e68f499790d7a7", size = 7552, upload-time = "2026-10-06T22:48:36.959Z" },
+]
+
+[[package]]
+name = "limen-common"
+version = "0.1.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/71/1d/af5160b3505dff66bb9709aab2b9e61badc1d66a6c466cabd9cd94c54265/limen_common-0.1.1.tar.gz", hash = "sha256:446623e28bdf1cc6c3637501b3cbd3c02f9a5d71396f8d58ab83cf42fdb73306", size = 39171, upload-time = "2026-12-02T18:04:48.541Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ca/eb/082588538b9ffb9c999df2ab1460958a254de0bc3b82b1c211d1969a8f8c/limen_common-0.1.1-py3-none-any.whl", hash = "sha256:7240e8c0da7e58183aa4c342f84e95a27d9f9912e2951479dd2234676f1c10c1", size = 43455, upload-time = "2026-12-02T18:04:47.353Z" },
 ]
 
 [[package]]

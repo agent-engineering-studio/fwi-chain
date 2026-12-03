@@ -6,6 +6,47 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-03
+
+Additions, and one dependency: with the same inputs every number of 2.0.0 is
+unchanged.
+
+### Added
+
+- DC overwintering (#15): `overwintered_drought_code(fall_dc, winter_rain_mm,
+  *, carry_over, wetting)`, the method of Lawson & Armitage (2008, eqs. 2-4),
+  and `overwintered_params(params, ...)`, the start mode that puts it in
+  `dc_start` so every start and restart of a walk begins from it. The two
+  fractions have no default. Never below `DC_FLOOR` (15); `ValueError` on
+  impossible inputs. Tested against the published examples of cffdrs's
+  `overwinter_drought_code` (109.47, 16.35, 177.52, 15).
+- The days skipped inside a chain are counted (#16). `walk_chain` and
+  `catch_up` answer a `ChainWalk`: still a list of `ChainDay`, with `skipped`
+  (the days of the window with no observation), `window_days`,
+  `skipped_share`, `is_thin(max_skipped_share)` and
+  `reliability(max_skipped_share)`, a `limen_common.reliability.Reliability`
+  (the share observed, halved above the caller's limit; not measured when
+  nothing was walked).
+- `walk_facts` reports `skipped_days` and `skipped_share` for a `ChainWalk`;
+  `walk_readings` walks every calendar day from the first row to the last, so
+  a row with a value `None`, or a day with no row, is counted as skipped (the
+  numbers are the same: a missing day was always skipped).
+
+### Changed
+
+- The library is built on [limen-common](https://github.com/agent-engineering-studio/limen-common)
+  (#17), its one dependency (`limen-common>=0.1.1,<0.2`), which has none of
+  its own: still no third-party package.
+  - `effis_class` and `EFFIS_FWI_CLASSES` are `limen_common.danger`'s,
+    re-exported under the same names (`fwi_chain.danger` stays): same labels,
+    same boundaries. `effis_class(None)` now answers `None` (a day not
+    measured) instead of failing; a negative, infinite or `NaN` FWI still
+    raises `ValueError`, with limen-common's message.
+  - `quantiles` takes `limen_common.stats.quantiles` with the linear method,
+    the one it already used: the same numbers (checked for every length up to
+    60, and 365, 1000, 4321 values). A `NaN` is now left out, as not a value,
+    instead of being sorted in; an infinite value raises `ValueError`.
+
 ## [2.0.0] - 2026-11-29
 
 The library gives data only: it has no server of its own. An assistant or a

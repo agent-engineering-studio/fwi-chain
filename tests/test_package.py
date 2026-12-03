@@ -1,9 +1,10 @@
-"""What the package promises about itself: no dependency, no sister library, no clock."""
+"""What the package promises about itself: limen-common only, no sister library, no clock."""
 
 from __future__ import annotations
 
 import ast
 import tomllib
+from importlib import metadata
 from pathlib import Path
 
 import fwi_chain
@@ -36,6 +37,9 @@ ALLOWED = {
     "re",
     "typing",
     "fwi_chain",
+    # The shared building blocks of the Limen libraries, with no dependency of
+    # their own: the one dependency, and not a sister library (it imports none).
+    "limen_common",
 }
 
 
@@ -57,10 +61,16 @@ def test_version_is_exposed() -> None:
     assert fwi_chain.__version__
 
 
-def test_the_project_declares_no_dependency() -> None:
+def test_the_project_declares_only_limen_common() -> None:
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
-    assert project["dependencies"] == []
+    assert project["dependencies"] == ["limen-common>=0.1.1,<0.2"]
     assert "optional-dependencies" not in project and "scripts" not in project
+
+
+def test_limen_common_brings_no_dependency_of_its_own() -> None:
+    """Without extras, limen-common requires nothing: no third-party package arrives."""
+    requires = metadata.requires("limen-common") or []
+    assert [r for r in requires if "extra ==" not in r] == []
 
 
 def test_the_package_imports_no_sister_library() -> None:

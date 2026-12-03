@@ -193,7 +193,8 @@ handles a full season for thousands of locations in seconds.
 
 ## Danger classes
 
-The EFFIS classes for Europe are in the library: `effis_class(fwi)`. Classes are
+The EFFIS classes for Europe are in the library: `effis_class(fwi)` (from
+limen-common since 2.1; `effis_class(None)` is `None`, a day not measured). Classes are
 regional; for your own, the same five lines with your thresholds:
 
 ```python
@@ -236,6 +237,30 @@ twice with the same weather double-counts. Prefer, in order:
 3. a conservative estimate (for example yesterday's temperature and humidity, no rain);
 
 and flag the output as estimated. Do not reset the state.
+
+`walk_chain` skips a day it has no observation for, and since 2.1 it says so:
+`walked.skipped` lists those days and `walked.reliability(0.2)` lowers the
+score when more than a fifth of the window is missing (the limit is yours).
+
+---
+
+## Start a season after a dry winter
+
+Restarting at DC 15 assumes the winter refilled the soil. In southern Italy it
+often did not. Carry last season's DC through the winter instead
+(Lawson & Armitage 2008):
+
+```python
+from fwi_chain import STANDARD_PARAMS, overwintered_params
+
+params = overwintered_params(
+    STANDARD_PARAMS,
+    fall_dc=last_season[-1].outputs.state.dc,  # the DC of the last day of the season
+    winter_rain_mm=sum(winter_precipitation),  # from that day to the start of this one
+    carry_over=0.75,                           # a, Lawson & Armitage table 3
+    wetting=0.75,                              # b, idem
+)
+```
 
 ---
 

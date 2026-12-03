@@ -11,7 +11,7 @@ pip install fwi-chain
 uv add fwi-chain
 ```
 
-Python 3.12 or newer. There are no dependencies to install.
+Python 3.12 or newer. Its one dependency, limen-common, has no dependencies of its own.
 
 ## 2. Compute one day
 

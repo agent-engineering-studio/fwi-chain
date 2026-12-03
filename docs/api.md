@@ -27,6 +27,11 @@ from fwi_chain import (
     ChainDay,
     catch_up,
     start_is_stale,
+    ChainWalk,  # the skipped days of a walk (2.1)
+    # the DC carried through a winter (2.1)
+    overwintered_drought_code,
+    overwintered_params,
+    DC_FLOOR,
     # the noon reading from hourly weather (1.3)
     noon_reading,
     noon_readings,
@@ -237,12 +242,13 @@ in: nothing reads a clock, so "today" is always an argument.
 | `NoonObservation` | `temperature_c`, `relative_humidity_pct`, `wind_speed_kmh`, `rain_24h_mm` | the four noon readings of one day |
 | `ChainPoint` | `day`, `state`, `chain_days` | a chain as of one day: where a walk resumes from |
 | `ChainDay` | `day`, `outputs`, `chain_days`, `observation` | one walked day. `.point` gives it back as a `ChainPoint` |
+| `ChainWalk` | a list of `ChainDay`, plus `skipped`, `window_days` | what `walk_chain` and `catch_up` answer (2.1) |
 
 `chain_days` counts the days the chain has been advanced since it last started
 from the standard codes. It tells a settled drought code from one still reporting
 its seed.
 
-### `walk_chain(observations, days, *, start, params, max_gap_days) -> list[ChainDay]`
+### `walk_chain(observations, days, *, start, params, max_gap_days) -> ChainWalk`
 
 Walks one chain over `days`. `observations` maps a day to its `NoonObservation`;
 `start` is the last stored `ChainPoint` before `days[0]`, or `None`.
@@ -250,7 +256,8 @@ Walks one chain over `days`. `observations` maps a day to its `NoonObservation`;
 - A day with no observation is **skipped, not zeroed**.
 - A `start` more than `max_gap_days` before `days[0]` is discarded: the walk
   restarts from `params.initial_state` and `chain_days` from zero.
-- Days missing inside the window are not counted against `max_gap_days`.
+- Days missing inside the window are not counted against `max_gap_days`, but
+  they are counted in the answer (below).
 
 ```python
 from datetime import date
@@ -265,13 +272,35 @@ walked = walk_chain(observations, days, start=None, params=STANDARD_PARAMS, max_
 resume_from = walked[-1].point  # store this; pass it as `start` next time
 ```
 
+### `ChainWalk`: how thin the chain is
+
+*New in 2.1.* The answer of `walk_chain` and `catch_up` is still a list of
+`ChainDay` (index it, slice it, compare it with a list), with the days it had
+to skip:
+
+| Name | Meaning |
+|---|---|
+| `skipped` | the days of the window with no observation, earliest first |
+| `window_days` | how many days the window had |
+| `skipped_share` | `len(skipped) / window_days`, or `None` for an empty window |
+| `is_thin(max_skipped_share)` | more than that share was skipped |
+| `reliability(max_skipped_share)` | a `limen_common.reliability.Reliability`: the share observed, halved when thin; not measured when nothing was walked |
+
+The limit is yours: no share of missing days is "too many" in general.
+
+```python
+walked.skipped                            # (date(2026, 7, 2),)
+walked.skipped_share                      # 0.333...
+walked.reliability(0.2).level             # Level.POOR: thin, against a 20 % limit
+```
+
 ### `days_to_walk(target, *, last_day, max_gap_days) -> list[date]`
 
 The days to walk to bring a chain up to `target`: from the day after `last_day`,
 never further back than `max_gap_days` before `target`. `[target]` when `last_day`
 is `None`.
 
-### `catch_up(observations, target, *, start, params, max_gap_days) -> list[ChainDay]`
+### `catch_up(observations, target, *, start, params, max_gap_days) -> ChainWalk`
 
 *New in 1.2.* The daily update in one call: brings a chain up to `target`. A
 `start` more than `max_gap_days` before `target` is discarded, at exactly that
@@ -281,6 +310,41 @@ day after `start` is walked.
 Use this instead of calling `days_to_walk` and then `walk_chain` yourself:
 that pair trims the window first and measures the gap from the trimmed window,
 so a state up to twice the limit old is carried on.
+
+### `overwintered_drought_code(fall_dc, winter_rain_mm, *, carry_over, wetting) -> float`
+
+*New in 2.1.* The DC to start a season with after a winter (Lawson & Armitage
+2008, eqs. 2-4; `overwinter_drought_code` in cffdrs), instead of 15. Where the
+winter is dry the deep layer never refills, and a season started at 15
+under-predicts the DC until the spin-up ends.
+
+- `fall_dc`: the DC on the last day of the previous season;
+- `winter_rain_mm`: the precipitation (rain and the water of the snow) since then;
+- `carry_over` (`a`) and `wetting` (`b`): fractions from 0 to 1, from Lawson &
+  Armitage's table 3. They have **no default**: choose them for your soil and
+  winter.
+
+Never below `DC_FLOOR` (15). Raises `ValueError` on impossible inputs, and when
+nothing is carried over and nothing wetted.
+
+```python
+from fwi_chain import overwintered_drought_code
+
+overwintered_drought_code(300, 110, carry_over=0.75, wetting=0.75)  # 109.47
+```
+
+### `overwintered_params(params, *, fall_dc, winter_rain_mm, carry_over, wetting) -> FwiParams`
+
+*New in 2.1.* The start mode: `params` with `dc_start` replaced by the
+overwintered DC. Every walk that starts or restarts from `params.initial_state`
+starts from it; FFMC and DMC keep their starts, as they recover in days.
+
+```python
+params = overwintered_params(
+    STANDARD_PARAMS, fall_dc=420, winter_rain_mm=95, carry_over=0.75, wetting=0.75
+)
+walked = catch_up(observations, target, start=None, params=params, max_gap_days=7)
+```
 
 ### `start_is_stale(start, day, *, max_gap_days) -> bool`
 

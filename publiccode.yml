@@ -4,8 +4,8 @@ publiccodeYmlVersion: "0"
 name: fwi-chain
 url: "https://github.com/agent-engineering-studio/fwi-chain.git"
 landingURL: "https://agentengineering.it/fwi-chain/"
-releaseDate: "2026-11-29"
-softwareVersion: "2.0.0"
+releaseDate: "2026-12-03"
+softwareVersion: "2.1.0"
 platforms: [web, linux, mac, windows]
 categories: [data-analytics, data-visualization]
 usedBy: []
@@ -48,7 +48,7 @@ description:
     longDescription: >
       fwi-chain computes the Canadian Fire Weather Index (Van Wagner 1987): the six codes FFMC,
       DMC, DC, ISI, BUI and FWI from four noon readings, that is temperature, humidity, wind and
-      the rain of the previous 24 hours. It is a Python library with no dependencies: one day at
+      the rain of the previous 24 hours. It is a Python library with no third-party dependencies: one day at
       a time with an explicit state, the chain over many days from a stored state, redone when
       better rain arrives, a climatology in 21 quantiles, the EFFIS danger classes, and what
       moved the index from one day to the next. The repository also has a page in Italian for a

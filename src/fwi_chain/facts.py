@@ -16,14 +16,14 @@ from __future__ import annotations
 
 from collections import Counter
 from collections.abc import Mapping, Sequence
-from datetime import date
+from datetime import date, timedelta
 from typing import Any
 
 from fwi_chain.chain import CFFDRS_PARAMS, STANDARD_PARAMS, Constants, FwiParams, FwiState
 from fwi_chain.climatology import percentile, quantiles
 from fwi_chain.danger import EFFIS_FWI_CLASSES, effis_class
 from fwi_chain.explain import INPUTS, explain_change
-from fwi_chain.walk import ChainDay, ChainPoint, NoonObservation, walk_chain
+from fwi_chain.walk import ChainDay, ChainPoint, ChainWalk, NoonObservation, walk_chain
 
 __all__ = [
     "ANSWER_RULES",
@@ -189,6 +189,10 @@ def walk_facts(
     ``series`` has one row per walked day. ``last`` is :func:`day_facts` of
     the last day, with what moved it when there is a day before.
     ``constants`` names the printing of the constants the chain was walked with.
+    When ``walked`` is a :class:`fwi_chain.ChainWalk` (what :func:`fwi_chain.walk_chain`
+    answers), ``skipped_days`` lists the days of its window that had no
+    observation and ``skipped_share`` their share of the window: how thin the
+    chain is. A plain list has none to report: both are left out.
 
     Raises ``ValueError`` on an empty walk: no day was walked, and "no fire
     danger" would be a different statement.
@@ -203,6 +207,14 @@ def walk_facts(
         "first_day": walked[0].day.isoformat(),
         "last_day": last.day.isoformat(),
         "walked_days": len(walked),
+        **(
+            {
+                "skipped_days": [d.isoformat() for d in walked.skipped],
+                "skipped_share": _r(walked.skipped_share or 0.0),
+            }
+            if isinstance(walked, ChainWalk)
+            else {}
+        ),
         "constants": params.constants,
         "rain_total_mm": _r(sum(d.observation.rain_24h_mm for d in walked)),
         "peak": {
@@ -312,6 +324,15 @@ def resume_point(resume: Mapping[str, Any] | None) -> ChainPoint | None:
     )
 
 
+def _calendar(readings: Sequence[Sequence[Any]]) -> list[date]:
+    """Every day from the first row's day to the last's, rows not measured included."""
+    days = [date.fromisoformat(row[0]) for row in readings if len(row) == 5]
+    if not days:
+        return []
+    first, last = min(days), max(days)
+    return [first + timedelta(days=i) for i in range((last - first).days + 1)]
+
+
 def walk_readings(
     readings: Sequence[Sequence[Any]],
     *,
@@ -319,18 +340,22 @@ def walk_readings(
     start_codes: Mapping[str, float] | None = None,
     max_gap_days: int = 7,
     constants: Constants = "1987",
-) -> tuple[list[ChainDay], FwiParams]:
+) -> tuple[ChainWalk, FwiParams]:
     """Walk the chain over the days of ``readings`` (rows, :data:`Reading`).
 
     ``resume``: the stored point to continue from (:func:`resume_point`);
     without it the chain starts from the standard codes, or ``start_codes``
     (:func:`start_params`). Answers the walked days and the params used.
+
+    The window is every calendar day from the first row to the last: a row
+    with a value ``None``, or a day with no row, is skipped and counted in
+    the walk's ``skipped`` (:class:`fwi_chain.ChainWalk`).
     """
     observations = observations_from_readings(readings)
     params = start_params(start_codes, constants)
     walked = walk_chain(
         observations,
-        sorted(observations),
+        _calendar(readings),
         start=resume_point(resume),
         params=params,
         max_gap_days=max_gap_days,

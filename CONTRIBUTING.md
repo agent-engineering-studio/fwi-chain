@@ -27,12 +27,10 @@ open an issue first to say you are taking one, so nobody duplicates the work.
 
 ## Larger ideas (discuss first)
 
-- **DC overwintering** (Turner & Lawson 1978; Lawson & Armitage 2008): carry the DC
-  through a winter instead of restarting at 15.
 - **Hourly FFMC** (Van Wagner 1977), for sub-daily danger.
 - **Fire Behaviour Prediction (FBP) System** components, probably as a separate package.
 
-The guiding principle: **pure functions, no dependencies, every constant traced to
+The guiding principle: **pure functions, no third-party dependencies, every constant traced to
 a published equation.**
 
 ## Development setup (5 minutes)
@@ -59,7 +57,7 @@ make build       # build sdist + wheel
 
 ```
 fwi-chain/
-├── src/fwi_chain/         # no dependencies, no I/O, no clock
+├── src/fwi_chain/         # limen-common only, no I/O, no clock
 │   ├── chain.py           # Van Wagner's equations + advance()
 │   ├── walk.py            # many days from a stored state, rain re-walk
 │   ├── noon.py            # the noon reading from hourly weather

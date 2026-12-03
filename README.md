@@ -6,7 +6,7 @@
   <a href="https://github.com/agent-engineering-studio/fwi-chain/actions/workflows/ci.yml"><img src="https://github.com/agent-engineering-studio/fwi-chain/actions/workflows/ci.yml/badge.svg" alt="ci"></a>
   <a href="https://pypi.org/project/fwi-chain/"><img src="https://img.shields.io/pypi/v/fwi-chain" alt="PyPI"></a>
   <img src="https://img.shields.io/badge/python-3.12%20%7C%203.13-blue" alt="Python 3.12 | 3.13">
-  <img src="https://img.shields.io/badge/dependencies-0-brightgreen" alt="zero dependencies">
+  <img src="https://img.shields.io/badge/third--party%20dependencies-0-brightgreen" alt="no third-party dependencies">
   <img src="https://img.shields.io/badge/typing-mypy%20--strict-blue" alt="mypy --strict">
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-green" alt="Apache-2.0"></a>
 </p>
@@ -14,7 +14,8 @@
 # fwi-chain
 
 **The Canadian Forest Fire Weather Index (FWI) System as small, pure, typed Python functions.**
-It has no dependencies and is measured in CI against the 48-day test series of `cffdrs`.
+Its one dependency, [limen-common](https://github.com/agent-engineering-studio/limen-common), has none
+of its own; the library is measured in CI against the 48-day test series of `cffdrs`.
 
 Give it the weather at noon and it tells you how easily a wildfire would start, how
 fast it would spread, and how hard it would be to fight. That is the same index
@@ -143,7 +144,7 @@ spring. That is why `fwi-chain` hands you the state instead of hiding it.
 
 ## Why fwi-chain
 
-- **Zero dependencies, scalar, pure.** No NumPy, no xarray, no I/O, no clock. It fits
+- **No third-party dependencies, scalar, pure.** Only limen-common (itself dependency-free): no NumPy, no xarray, no I/O, no clock. It fits
   in a database job, a stream processor, or a serverless function. For gridded climate data, [xclim](https://github.com/Ouranosinc/xclim)'s
   vectorised FWI is the better tool.
 - **The state is explicit.** One call is one day. You choose how to persist and resume
@@ -171,6 +172,10 @@ places a value in the climatology of its place and month (`quantiles`, `percenti
 
 Since 1.3 it also reads the noon observation out of hourly weather (`noon_readings`),
 refusing a reading taken far from noon or with hours of rain missing.
+
+Since 2.1 a walk counts the days it skipped (`walked.skipped`, `walked.reliability(…)`)
+and a season can start from a DC carried through the winter (`overwintered_params`,
+Lawson & Armitage 2008) instead of 15.
 
 Since 1.2 it says **what moved the index**. On 7 May 1985, in the test series of
 `cffdrs`, the FWI went from 21.7 to 52.6:
@@ -256,7 +261,7 @@ a Python developer, or someone who writes clear docs. Some ideas:
 
 - 🔬 Add reference cases to the benchmark: another implementation, a fire service's published values
 - 🌍 Contribute day-length tables for other latitude bands
-- 📈 Implement the Daily Severity Rating, hourly FFMC, or DC overwintering
+- 📈 Implement the Daily Severity Rating or hourly FFMC
 - 📝 Improve the docs, translate them, or write a tutorial for your region
 - 🐛 Report anything that disagrees with a reference implementation
 
