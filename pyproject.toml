@@ -1,7 +1,7 @@
 [project]
 name = "fwi-chain"
-version = "2.0.0"
-description = "Canadian Fire Weather Index chain (Van Wagner 1987): pure, typed, zero-dependency, verified against the reference day"
+version = "2.1.0"
+description = "Canadian Fire Weather Index chain (Van Wagner 1987): pure, typed, no third-party dependencies, verified against the reference day"
 readme = "README.md"
 keywords = ["fire weather index", "fwi", "wildfire", "van wagner", "cffdrs", "ffmc", "drought code"]
 requires-python = ">=3.12"
@@ -20,7 +20,11 @@ classifiers = [
     "Programming Language :: Python :: 3.13",
     "Typing :: Typed",
 ]
-dependencies = []
+dependencies = [
+    # The danger table and the quantile method, shared by the Limen libraries.
+    # No dependencies of its own without extras.
+    "limen-common>=0.1.1,<0.2",
+]
 
 [project.urls]
 Homepage = "https://github.com/agent-engineering-studio/fwi-chain"

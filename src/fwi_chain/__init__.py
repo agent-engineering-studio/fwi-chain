@@ -29,9 +29,11 @@ from fwi_chain.danger import EFFIS_FWI_CLASSES, effis_class
 from fwi_chain.explain import Driver, Explanation, explain_change
 from fwi_chain.facts import ANSWER_RULES
 from fwi_chain.noon import HourlySample, NoonReading, noon_reading, noon_readings
+from fwi_chain.overwinter import DC_FLOOR, overwintered_drought_code, overwintered_params
 from fwi_chain.walk import (
     ChainDay,
     ChainPoint,
+    ChainWalk,
     NoonObservation,
     catch_up,
     correct_rain,
@@ -47,11 +49,13 @@ __version__ = version("fwi-chain")
 __all__ = [
     "ANSWER_RULES",
     "CFFDRS_PARAMS",
+    "DC_FLOOR",
     "EFFIS_FWI_CLASSES",
     "QUANTILE_LEVELS",
     "STANDARD_PARAMS",
     "ChainDay",
     "ChainPoint",
+    "ChainWalk",
     "Constants",
     "Driver",
     "Explanation",
@@ -79,6 +83,8 @@ __all__ = [
     "node_ceiling",
     "noon_reading",
     "noon_readings",
+    "overwintered_drought_code",
+    "overwintered_params",
     "percentile",
     "quantiles",
     "rewalk_with_rain",

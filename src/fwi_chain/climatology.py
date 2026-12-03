@@ -14,6 +14,8 @@ from collections.abc import Iterable, Mapping, MutableMapping, Sequence
 from datetime import date, timedelta
 from itertools import pairwise
 
+from limen_common import stats
+
 from fwi_chain.chain import FwiParams, FwiState, advance
 from fwi_chain.walk import NoonObservation
 
@@ -33,19 +35,15 @@ QUANTILE_LEVELS: tuple[float, ...] = tuple(5.0 * i for i in range(21))
 def quantiles(values: Sequence[float]) -> list[float]:
     """The 21 quantiles of ``values``, linearly interpolated between ranks.
 
-    Raises ``ValueError`` on an empty sequence.
+    The method is :func:`limen_common.stats.quantiles` with ``"linear"`` (numpy's
+    default, R type 7), the one every Limen library takes. ``NaN`` is not a
+    value and is left out. Raises ``ValueError`` when no value is left, and
+    on an infinite value (an error upstream).
     """
-    if not values:
+    by_level = stats.quantiles(values, [level / 100.0 for level in QUANTILE_LEVELS])
+    out = [v for v in by_level.values() if v is not None]
+    if len(out) != len(QUANTILE_LEVELS):
         raise ValueError("a distribution needs values")
-    ordered = sorted(values)
-    n = len(ordered)
-    out: list[float] = []
-    for level in QUANTILE_LEVELS:
-        pos = level / 100.0 * (n - 1)
-        low = int(pos)
-        high = min(low + 1, n - 1)
-        fraction = pos - low
-        out.append(ordered[low] + (ordered[high] - ordered[low]) * fraction)
     return out
 
 

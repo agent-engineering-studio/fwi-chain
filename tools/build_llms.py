@@ -31,7 +31,8 @@ SITE = ROOT / "site"
 SKILL = Path("skills/fwi-chain/SKILL.md")
 
 SUMMARY = (
-    "A small Python library with no dependencies for the Canadian Fire Weather Index chain "
+    "A small Python library with no third-party dependencies for the Canadian Fire Weather "
+    "Index chain "
     "(Van Wagner 1987): FFMC, DMC, DC, ISI, BUI and FWI from four noon readings, one day at a "
     "time with an explicit state; walking a chain over many days from a stored point, redoing "
     "it when better rain arrives, a climatology in 21 quantiles, the EFFIS danger classes, and "
@@ -40,7 +41,8 @@ SUMMARY = (
 )
 
 NOTES = """\
-- Install: `pip install fwi-chain`. Python 3.12+. No dependencies.
+- Install: `pip install fwi-chain`. Python 3.12+. One dependency, limen-common,
+  with none of its own.
 - A fire weather index is not an alert and not a forecast of fires. The official fire danger
   for Europe is published by EFFIS.
 - The library fetches no weather: the caller brings one noon reading per day (temperature in

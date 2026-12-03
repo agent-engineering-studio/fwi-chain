@@ -38,7 +38,10 @@ See [How the FWI works](how-fwi-works.md#why-it-is-a-chain).
 
 Traditionally the chain starts three days after snowmelt, or when noon
 temperatures have stayed above about 12 °C for three days in climates without snow.
-It starts from the standard codes, or from an overwintered DC if you track one.
+It starts from the standard codes, or from an overwintered DC: `overwintered_params`
+carries last season's DC through the winter (Lawson & Armitage 2008), with the
+winter precipitation and the two fractions you choose. After a dry winter, as often in
+southern Italy, that keeps the DC from being under-predicted for weeks.
 Many Mediterranean services simply run the chain all year round.
 
 ### Can I use daily maximum temperature and minimum humidity?

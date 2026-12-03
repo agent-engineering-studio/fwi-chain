@@ -2,7 +2,7 @@
 #   uv run --group docs zensical serve
 [project]
 site_name = "fwi-chain"
-site_description = "The Canadian Fire Weather Index chain (Van Wagner 1987), pure Python, no dependencies, measured against the cffdrs test series"
+site_description = "The Canadian Fire Weather Index chain (Van Wagner 1987), pure Python, no third-party dependencies, measured against the cffdrs test series"
 site_url = "https://agentengineering.it/fwi-chain/"
 repo_url = "https://github.com/agent-engineering-studio/fwi-chain"
 repo_name = "agent-engineering-studio/fwi-chain"

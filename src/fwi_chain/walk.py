@@ -24,11 +24,14 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date, timedelta
 
+from limen_common.reliability import Reliability
+
 from fwi_chain.chain import FwiOutputs, FwiParams, FwiState, advance
 
 __all__ = [
     "ChainDay",
     "ChainPoint",
+    "ChainWalk",
     "NoonObservation",
     "catch_up",
     "correct_rain",
@@ -79,6 +82,83 @@ class ChainDay:
         return ChainPoint(day=self.day, state=self.outputs.state, chain_days=self.chain_days)
 
 
+class ChainWalk(list[ChainDay]):
+    """The days a walk produced, and the days of its window it had to skip.
+
+    A list of :class:`ChainDay`, as :func:`walk_chain` always answered, with
+    two more things: ``skipped``, the days of the window that had no
+    observation (earliest first), and ``window_days``, how many days the
+    window had. A chain with many holes still gives a number for every day it
+    walked; these say how thin the history behind that number is, the same
+    way :class:`fwi_chain.NoonReading` reports the rain hours it missed.
+    """
+
+    __slots__ = ("skipped", "window_days")
+
+    def __init__(
+        self,
+        walked: Iterable[ChainDay] = (),
+        *,
+        skipped: Iterable[date] = (),
+        window_days: int = 0,
+    ) -> None:
+        super().__init__(walked)
+        self.skipped: tuple[date, ...] = tuple(skipped)
+        self.window_days: int = window_days
+
+    @property
+    def skipped_share(self) -> float | None:
+        """The share (0 to 1) of the window that was skipped; ``None`` for an empty window."""
+        if not self.window_days:
+            return None
+        return len(self.skipped) / self.window_days
+
+    def is_thin(self, max_skipped_share: float) -> bool:
+        """Whether more than ``max_skipped_share`` of the window was skipped.
+
+        The limit is the caller's: no share is "too many" in general. An
+        empty window is not thin (there was nothing to skip).
+        """
+        _check_share(max_skipped_share)
+        share = self.skipped_share
+        return share is not None and share > max_skipped_share
+
+    def reliability(self, max_skipped_share: float) -> Reliability:
+        """How far to trust the walk, from the days it could observe.
+
+        The score is the share of the window observed; above
+        ``max_skipped_share`` skipped (:meth:`is_thin`) it is halved and the
+        reasons say so. Not measured when the window was empty or every day
+        of it was skipped: there is no walk to trust.
+        """
+        _check_share(max_skipped_share)
+        share = self.skipped_share
+        if share is None:
+            return Reliability.not_measured("no day to walk")
+        if not self:
+            return Reliability.not_measured(f"all {self.window_days} days had no observation")
+        observed = 1.0 - share
+        reason = f"{len(self.skipped)} of {self.window_days} days skipped for lack of observation"
+        if share > max_skipped_share:
+            return Reliability.of(
+                observed / 2.0,
+                reason,
+                f"a thin chain: more than {max_skipped_share:.0%} of the days skipped",
+            )
+        return Reliability.of(observed, reason)
+
+    def __repr__(self) -> str:
+        return (
+            f"ChainWalk({list.__repr__(self)}, skipped={self.skipped!r}, "
+            f"window_days={self.window_days})"
+        )
+
+
+def _check_share(value: float) -> None:
+    if not 0.0 <= value <= 1.0:
+        raise ValueError(f"max_skipped_share is a share from 0 to 1, got {value}")
+
+
 def _step(
     state: FwiState, day: date, observation: NoonObservation, chain_days: int, params: FwiParams
 ) -> ChainDay:
@@ -101,7 +181,7 @@ def walk_chain(
     start: ChainPoint | None,
     params: FwiParams,
     max_gap_days: int,
-) -> list[ChainDay]:
+) -> ChainWalk:
     """Walk one chain over ``days``, from ``start`` or from the standard codes.
 
     ``start`` is the most recent stored point strictly before ``days[0]``, or
@@ -115,25 +195,30 @@ def walk_chain(
     days were consecutive produces a number with no history behind it.
 
     Days missing *inside* the window are not counted against ``max_gap_days``:
-    only the distance from ``start`` is.
+    only the distance from ``start`` is. They are counted in the answer, a
+    :class:`ChainWalk`: its ``skipped`` days and ``skipped_share`` say how thin
+    the chain is, and :meth:`ChainWalk.reliability` turns them into a score
+    against a share the caller sets.
     """
     if not days:
-        return []
+        return ChainWalk()
     if start is not None and (days[0] - start.day).days > max_gap_days:
         start = None
     state = start.state if start is not None else params.initial_state
     chain_days = start.chain_days if start is not None else 0
 
     out: list[ChainDay] = []
+    skipped: list[date] = []
     for day in days:
         observation = observations.get(day)
         if observation is None:
+            skipped.append(day)
             continue
         chain_days += 1
         walked = _step(state, day, observation, chain_days, params)
         out.append(walked)
         state = walked.outputs.state
-    return out
+    return ChainWalk(out, skipped=skipped, window_days=len(days))
 
 
 def days_to_walk(target: date, *, last_day: date | None, max_gap_days: int) -> list[date]:
@@ -168,7 +253,7 @@ def catch_up(
     start: ChainPoint | None,
     params: FwiParams,
     max_gap_days: int,
-) -> list[ChainDay]:
+) -> ChainWalk:
     """Bring one chain up to ``target``: the daily update, in one call.
 
     A ``start`` more than ``max_gap_days`` before ``target`` is discarded, at

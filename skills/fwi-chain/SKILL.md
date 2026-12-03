@@ -6,7 +6,7 @@ description: Compute the Canadian Fire Weather Index (FFMC, DMC, DC, ISI, BUI, F
 # fwi-chain
 
 `fwi-chain` answers one question: **how easily would a fire start and spread
-in this weather?** It has no dependencies. It fetches no weather: the caller
+in this weather?** It has no third-party dependencies (only limen-common, itself dependency-free). It fetches no weather: the caller
 brings one noon reading per day. It reads no clock: "today" is an argument.
 
 Full documentation: https://agentengineering.it/fwi-chain/ ·
@@ -25,7 +25,7 @@ Never write "alert", "warning" or "a fire will start here" from an index alone.
 ## Setup
 
 ```bash
-pip install fwi-chain            # the library, no dependencies
+pip install fwi-chain            # the library and limen-common, nothing else
 ```
 
 ## Recipe
@@ -97,8 +97,14 @@ misquotes as objects).
   test series they differ by at most 0.25 FWI points and agree on the class
   every day. `CFFDRS_PARAMS` takes the program's constants and matches cffdrs
   to 0.006. Keep one printing for the whole life of a stored chain.
-- **No overwintering, no snow.** The chain does not stop or restart with the
-  season; that is the caller's choice.
+- **No snow, and overwintering only if asked.** The chain does not stop or
+  restart with the season; that is the caller's choice. To start a season from
+  a DC carried through the winter, `overwintered_params` (Lawson & Armitage
+  2008) takes the fall DC, the winter precipitation and two fractions, with no
+  defaults.
+- **A thin chain says so.** `walk_chain` and `catch_up` answer a `ChainWalk`:
+  `skipped` names the days with no observation, `reliability(max_share)` scores
+  the walk against a share the caller sets.
 
 Reference: Van Wagner, C.E. (1987), Development and structure of the Canadian
 Forest Fire Weather Index System, Forestry Technical Report 35.
