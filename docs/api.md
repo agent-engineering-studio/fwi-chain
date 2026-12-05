@@ -242,13 +242,13 @@ in: nothing reads a clock, so "today" is always an argument.
 | `NoonObservation` | `temperature_c`, `relative_humidity_pct`, `wind_speed_kmh`, `rain_24h_mm` | the four noon readings of one day |
 | `ChainPoint` | `day`, `state`, `chain_days` | a chain as of one day: where a walk resumes from |
 | `ChainDay` | `day`, `outputs`, `chain_days`, `observation` | one walked day. `.point` gives it back as a `ChainPoint` |
-| `ChainWalk` | a list of `ChainDay`, plus `skipped`, `window_days` | what `walk_chain` and `catch_up` answer (2.1) |
+| `ChainWalk` | a list of `ChainDay`, plus `skipped`, `window_days`, `omitted`, `elapsed_days`, `longest_gap_days` | what `walk_chain` and `catch_up` answer (2.1; the last three 2.2) |
 
 `chain_days` counts the days the chain has been advanced since it last started
 from the standard codes. It tells a settled drought code from one still reporting
 its seed.
 
-### `walk_chain(observations, days, *, start, params, max_gap_days) -> ChainWalk`
+### `walk_chain(observations, days, *, start, params, max_gap_days, require_contiguous=False) -> ChainWalk`
 
 Walks one chain over `days`. `observations` maps a day to its `NoonObservation`;
 `start` is the last stored `ChainPoint` before `days[0]`, or `None`.
@@ -257,7 +257,16 @@ Walks one chain over `days`. `observations` maps a day to its `NoonObservation`;
 - A `start` more than `max_gap_days` before `days[0]` is discarded: the walk
   restarts from `params.initial_state` and `chain_days` from zero.
 - Days missing inside the window are not counted against `max_gap_days`, but
-  they are counted in the answer (below).
+  they are counted in the answer (below). However long, a gap inside the
+  window does not restart the chain: `longest_gap_days` says how long the
+  longest one was, for you to set a limit on.
+- *Since 2.2*, `days` must strictly increase and `start` must be strictly
+  before `days[0]`; a repeated day, a day out of order or a `start` at or
+  after the first day raise `ValueError`. Repeating a day advanced its state
+  twice; nothing valid changes.
+- `days` may leave out calendar days: they are not walked, and they are
+  counted in `omitted` and `elapsed_days`. With `require_contiguous=True` a
+  window that leaves one out raises `ValueError` instead.
 
 ```python
 from datetime import date
@@ -285,8 +294,14 @@ to skip:
 | `skipped_share` | `len(skipped) / window_days`, or `None` for an empty window |
 | `is_thin(max_skipped_share)` | more than that share was skipped |
 | `reliability(max_skipped_share)` | a `limen_common.reliability.Reliability`: the share observed, halved when thin; not measured when nothing was walked |
+| `advanced_days` | the days the chain was advanced, `len(walked)` (2.2) |
+| `elapsed_days` | the calendar days from the first day of the window to the last, inclusive (2.2) |
+| `omitted` | the calendar days in between that `days` did not list (2.2) |
+| `longest_gap_days` | the longest run of calendar days in the window without an advance, skipped or omitted (2.2) |
 
-The limit is yours: no share of missing days is "too many" in general.
+`window_days` and `skipped_share` count the days you listed, as in 2.1;
+`elapsed_days` and `omitted` count the calendar. For a contiguous window they
+agree. The limit is yours: no share of missing days is "too many" in general.
 
 ```python
 walked.skipped  # (date(2026, 7, 2),)

@@ -23,6 +23,7 @@ from __future__ import annotations
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date, timedelta
+from itertools import pairwise
 
 from limen_common.reliability import Reliability
 
@@ -91,9 +92,18 @@ class ChainWalk(list[ChainDay]):
     window had. A chain with many holes still gives a number for every day it
     walked; these say how thin the history behind that number is, the same
     way :class:`fwi_chain.NoonReading` reports the rain hours it missed.
+
+    The window is the days the caller listed, which need not be every
+    calendar day. Three more counts keep the observations and the time apart:
+    ``advanced_days`` (the days the chain was advanced, ``len(walk)``),
+    ``elapsed_days`` (the calendar days from the first day of the window to
+    the last, inclusive) and ``omitted``, the calendar days in between that
+    the window did not list. ``longest_gap_days`` is the longest run of
+    calendar days inside the window on which the chain did not advance,
+    skipped or omitted alike.
     """
 
-    __slots__ = ("skipped", "window_days")
+    __slots__ = ("elapsed_days", "longest_gap_days", "omitted", "skipped", "window_days")
 
     def __init__(
         self,
@@ -101,10 +111,23 @@ class ChainWalk(list[ChainDay]):
         *,
         skipped: Iterable[date] = (),
         window_days: int = 0,
+        omitted: Iterable[date] = (),
+        elapsed_days: int | None = None,
+        longest_gap_days: int = 0,
     ) -> None:
         super().__init__(walked)
         self.skipped: tuple[date, ...] = tuple(skipped)
         self.window_days: int = window_days
+        self.omitted: tuple[date, ...] = tuple(omitted)
+        self.elapsed_days: int = (
+            window_days + len(self.omitted) if elapsed_days is None else elapsed_days
+        )
+        self.longest_gap_days: int = longest_gap_days
+
+    @property
+    def advanced_days(self) -> int:
+        """The days the chain was advanced: the observations walked, not the time elapsed."""
+        return len(self)
 
     @property
     def skipped_share(self) -> float | None:
@@ -150,13 +173,35 @@ class ChainWalk(list[ChainDay]):
     def __repr__(self) -> str:
         return (
             f"ChainWalk({list.__repr__(self)}, skipped={self.skipped!r}, "
-            f"window_days={self.window_days})"
+            f"window_days={self.window_days}, omitted={self.omitted!r}, "
+            f"elapsed_days={self.elapsed_days}, longest_gap_days={self.longest_gap_days})"
         )
 
 
 def _check_share(value: float) -> None:
     if not 0.0 <= value <= 1.0:
         raise ValueError(f"max_skipped_share is a share from 0 to 1, got {value}")
+
+
+def _check_chronology(days: Sequence[date], *, after: date | None, what: str) -> None:
+    """Raise ``ValueError`` unless ``days`` strictly increase, all after ``after``.
+
+    A repeated day would advance the chain twice on one day's weather, and a
+    day out of order would advance it backwards in time: both give a number
+    with a history that never happened.
+    """
+    for earlier, later in pairwise(days):
+        if later <= earlier:
+            kind = "repeated" if later == earlier else "out of order"
+            raise ValueError(
+                f"{what} must be strictly increasing: {later.isoformat()} is {kind} "
+                f"after {earlier.isoformat()}"
+            )
+    if after is not None and days and days[0] <= after:
+        raise ValueError(
+            f"the start ({after.isoformat()}) must be strictly before the first of "
+            f"{what} ({days[0].isoformat()})"
+        )
 
 
 def _step(
@@ -181,8 +226,16 @@ def walk_chain(
     start: ChainPoint | None,
     params: FwiParams,
     max_gap_days: int,
+    require_contiguous: bool = False,
 ) -> ChainWalk:
     """Walk one chain over ``days``, from ``start`` or from the standard codes.
+
+    ``days`` must strictly increase (no day repeated, none out of order) and
+    ``start``, when given, must be strictly before ``days[0]``: anything else
+    raises ``ValueError``. ``days`` may leave out calendar days: they are
+    counted in the answer's ``omitted`` and ``elapsed_days``, never walked.
+    With ``require_contiguous`` a window that leaves one out raises
+    ``ValueError`` instead.
 
     ``start`` is the most recent stored point strictly before ``days[0]``, or
     ``None`` when there is none. A day with no observation is **skipped, not
@@ -198,10 +251,23 @@ def walk_chain(
     only the distance from ``start`` is. They are counted in the answer, a
     :class:`ChainWalk`: its ``skipped`` days and ``skipped_share`` say how thin
     the chain is, and :meth:`ChainWalk.reliability` turns them into a score
-    against a share the caller sets.
+    against a share the caller sets. They do not restart the chain either,
+    however many in a row: ``longest_gap_days`` measures the longest stretch
+    the chain was carried without advancing, for the caller to set a limit on.
     """
+    _check_chronology(days, after=None if start is None else start.day, what="the days")
     if not days:
         return ChainWalk()
+    omitted = [
+        earlier + timedelta(days=i)
+        for earlier, later in pairwise(days)
+        for i in range(1, (later - earlier).days)
+    ]
+    if require_contiguous and omitted:
+        raise ValueError(
+            f"the days must be contiguous: {len(omitted)} calendar days left out, "
+            f"the first {omitted[0].isoformat()}"
+        )
     if start is not None and (days[0] - start.day).days > max_gap_days:
         start = None
     state = start.state if start is not None else params.initial_state
@@ -209,16 +275,28 @@ def walk_chain(
 
     out: list[ChainDay] = []
     skipped: list[date] = []
+    last_advanced = days[0] - timedelta(days=1)
+    longest_gap = 0
     for day in days:
         observation = observations.get(day)
         if observation is None:
             skipped.append(day)
             continue
+        longest_gap = max(longest_gap, (day - last_advanced).days - 1)
+        last_advanced = day
         chain_days += 1
         walked = _step(state, day, observation, chain_days, params)
         out.append(walked)
         state = walked.outputs.state
-    return ChainWalk(out, skipped=skipped, window_days=len(days))
+    longest_gap = max(longest_gap, (days[-1] - last_advanced).days)
+    return ChainWalk(
+        out,
+        skipped=skipped,
+        window_days=len(days),
+        omitted=omitted,
+        elapsed_days=(days[-1] - days[0]).days + 1,
+        longest_gap_days=longest_gap,
+    )
 
 
 def days_to_walk(target: date, *, last_day: date | None, max_gap_days: int) -> list[date]:
@@ -299,12 +377,14 @@ def rewalk_with_rain(
     ``rain[row.day]``; where that is missing or ``None`` the row's own rain
     stays, because a hole in the measurement is not a dry day.
 
-    ``rows`` are in day order and all after ``start.day``. The walk stops at
+    ``rows`` strictly increase in day order and are all after ``start.day``;
+    otherwise ``ValueError``. The walk stops at
     the first row more than ``max_gap_days`` after the one before it: the
     original chain restarted from the standard codes there, and welding it
     would invent its history. ``chain_days`` continues from ``start`` rather
     than being copied from the old rows.
     """
+    _check_chronology([row.day for row in rows], after=start.day, what="the rows")
     out: list[ChainDay] = []
     state = start.state
     last = start.day
@@ -339,7 +419,8 @@ def correct_rain(
 ) -> list[ChainDay]:
     """Redo one chain's stored days from ``since`` on, with the rain given.
 
-    ``series`` is the stored chain in day order, reaching back before
+    ``series`` is the stored chain in strictly increasing day order (else
+    ``ValueError``), reaching back before
     ``since``. The walk restarts from the last row before ``since``; a chain
     born later restarts from its own first row, which is left as it is. Every
     row after that one is redone with :func:`rewalk_with_rain` and returned,
@@ -354,6 +435,7 @@ def correct_rain(
     """
     if not series:
         return []
+    _check_chronology([row.day for row in series], after=None, what="the series")
     earlier = [row for row in series if row.day < since]
     start = earlier[-1] if earlier else series[0]
     rows = [row for row in series if row.day > start.day]

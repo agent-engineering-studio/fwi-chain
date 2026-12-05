@@ -1,6 +1,6 @@
 [project]
 name = "fwi-chain"
-version = "2.1.0"
+version = "2.2.0"
 description = "Canadian Fire Weather Index chain (Van Wagner 1987): pure, typed, no third-party dependencies, verified against the reference day"
 readme = "README.md"
 keywords = ["fire weather index", "fwi", "wildfire", "van wagner", "cffdrs", "ffmc", "drought code"]

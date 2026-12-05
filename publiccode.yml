@@ -4,8 +4,8 @@ publiccodeYmlVersion: "0"
 name: fwi-chain
 url: "https://github.com/agent-engineering-studio/fwi-chain.git"
 landingURL: "https://agentengineering.it/fwi-chain/"
-releaseDate: "2026-12-03"
-softwareVersion: "2.1.0"
+releaseDate: "2026-12-05"
+softwareVersion: "2.2.0"
 platforms: [web, linux, mac, windows]
 categories: [data-analytics, data-visualization]
 usedBy: []
