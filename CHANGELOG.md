@@ -6,6 +6,41 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-05
+
+The chronology of a walk is checked (#19). With valid inputs every number of
+2.1.0 is unchanged; inputs that gave a chain with an impossible history now
+raise.
+
+### Changed
+
+- `walk_chain` raises `ValueError` when `days` repeat a day or go out of
+  order, or when `start` is not strictly before `days[0]`. A repeated day
+  advanced its state twice; a `start` at or after the first day walked the
+  chain backwards in time. `catch_up` never builds such a window.
+- `rewalk_with_rain` raises `ValueError` when `rows` do not strictly increase
+  or do not all come after `start`; `correct_rain` when `series` does not
+  strictly increase.
+
+### Added
+
+- `ChainWalk` keeps the observations and the time apart: `advanced_days`
+  (the days advanced), `elapsed_days` (the calendar days from the first day of
+  the window to the last), `omitted` (the calendar days the window did not
+  list) and `longest_gap_days` (the longest run of days without an advance,
+  skipped or omitted). `window_days` and `skipped_share` still count the
+  listed days, as in 2.1.
+- `walk_chain(..., require_contiguous=True)` refuses a window that leaves out
+  a calendar day.
+
+### Callers checked
+
+- Limen `cli/fwi_backfill` walks a contiguous range after the stored state
+  before it; `integrations/dpc/fwi_pioggia` rewalks stored rows in day order
+  after the row before them; the diary app walks one day at a time from the
+  day before; `walk_readings` walks every calendar day of its rows. None is
+  affected.
+
 ## [2.1.0] - 2026-12-03
 
 Additions, and one dependency: with the same inputs every number of 2.0.0 is
